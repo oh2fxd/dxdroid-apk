@@ -1,0 +1,77 @@
+# Managed by ~/toolbox/.guardrails/install-precommit.sh — edit the template there.
+#
+# Design constraints (deliberate):
+#   • repo: local only — no network at install or run time, no per-hook venvs.
+#   • Uses the binaries already on this machine (ruff, shellcheck, gofmt).
+#   • Auto-fixers are limited to formatters; linters that can rewrite semantics
+#     are not enabled. A failing hook means "fix it", not "let the hook guess".
+#   • Hooks whose binary is absent exit 0 instead of blocking every commit.
+#
+# This gates the human and every agent (OpenCode, Antigravity, Claude) equally:
+# it is the only layer that survives an agent claiming success.
+minimum_pre_commit_version: "3.0.0"
+default_stages: [pre-commit]
+fail_fast: false
+
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck -f gcc -S warning
+        language: system
+        types: [shell]
+
+      - id: gofmt
+        name: gofmt
+        entry: gofmt -w
+        language: system
+        types: [go]
+
+      - id: clang-format
+        name: clang-format
+        entry: bash -c 'command -v clang-format >/dev/null 2>&1 || exit 0; clang-format -i "$@"' --
+        language: system
+        files: \.(c|cc|cpp|cxx|h|hpp|ino)$
+
+      - id: ktlint
+        name: ktlint
+        entry: bash -c 'command -v ktlint >/dev/null 2>&1 || exit 0; ktlint -F "$@"' --
+        language: system
+        files: \.(kt|kts)$
+
+      # Deliberately NOT a large-file guard: these repos intentionally track
+      # 16 MB firmware images, LVGL fonts and map assets. A hook that blocks
+      # legitimate commits gets disabled within a day, which is worse than none.
+      - id: conflict-markers
+        name: conflict markers
+        entry: bash -c 'if grep -nE "^(<<<<<<< |>>>>>>> |=======$)" "$@"; then exit 1; fi' --
+        language: system
+        types: [text]
+
+  # pre-push only: tests are too slow for every commit.
+  # run-tests.sh detects pytest / cargo test / npm test and exits 0 when the
+  # repo has no suite, so firmware repos are unaffected.
+  - repo: local
+    hooks:
+      - id: repo-tests
+        name: repo tests (auto-detected)
+        entry: /home/oh2fxd/toolbox/.guardrails/run-tests.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
