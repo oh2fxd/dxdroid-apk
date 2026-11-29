@@ -1,6 +1,6 @@
 {
-  "versionCode": 59,
-  "versionName": "1.4.52",
-  "releaseNotes": "feat(map): keep pair lines for the whole spot lifetime",
-  "sha256": "4e39b5820712c21847d47051dc9552c2df7c5e85b842a48e79a1918979996acb"
+  "versionCode": 60,
+  "versionName": "1.4.53",
+  "releaseNotes": "feat(ui): prune misleading controls, add reconnect chip and exit guard",
+  "sha256": "b9a71e01f17c4a17657a6d038df75a2e3bb1c83cae4dd36c1022198ab0fc6f9e"
 }
