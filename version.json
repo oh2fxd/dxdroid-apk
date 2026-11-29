@@ -1,6 +1,6 @@
 {
-  "versionCode": 60,
-  "versionName": "1.4.53",
-  "releaseNotes": "feat(ui): prune misleading controls, add reconnect chip and exit guard",
-  "sha256": "b9a71e01f17c4a17657a6d038df75a2e3bb1c83cae4dd36c1022198ab0fc6f9e"
+  "versionCode": 61,
+  "versionName": "1.4.54",
+  "releaseNotes": "feat(setup): propose Maidenhead grid from GPS",
+  "sha256": "746963727556372ba97c2d57c42112b6d4e9ea73b9d738e2dddd36c071f55398"
 }
